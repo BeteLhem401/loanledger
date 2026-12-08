@@ -6,6 +6,20 @@
 </head>
 <body>
   <h1>LoanLedger</h1>
-  <p>Frontend in progress.</p>
+  <button id="check">Check API</button>
+  <p id="result">Not checked yet.</p>
+
+  <script>
+    document.getElementById("check").addEventListener("click", async () => {
+      const result = document.getElementById("result");
+      try {
+        const response = await fetch("http://127.0.0.1:8000/health");
+        const data = await response.json();
+        result.textContent = "API says: " + data.status;
+      } catch (error) {
+        result.textContent = "Could not reach the API.";
+      }
+    });
+  </script>
 </body>
 </html>
