@@ -29,3 +29,11 @@ for f in files:
 
     if "customerid" in df.columns:
         print("\nUnique customerid:", df["customerid"].nunique(), "out of", len(df), "rows")
+
+
+
+perf = pd.read_csv(data_dir / "trainperf.csv")
+
+print("\n========== good_bad_flag values ==========")
+print(perf["good_bad_flag"].value_counts(dropna=False))
+print("Exact values:", perf["good_bad_flag"].unique().tolist())
