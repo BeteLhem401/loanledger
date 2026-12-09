@@ -1,5 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel, Field
+from typing import Literal
 class Customer(BaseModel):
     customerid: str
     birthdate: datetime
@@ -25,4 +26,15 @@ class Loan(BaseModel):
     referredby: str | None = None
     firstduedate: datetime
     firstrepaiddate: datetime
-   
+
+class LoanPerformance(BaseModel):
+    customerid: str
+    systemloanid: int
+    loannumber: int = Field(gt=0)
+    approveddate: datetime
+    creationdate: datetime
+    loanamount: float = Field(gt=0)
+    totaldue: float = Field(gt=0)
+    termdays: int = Field(gt=0)
+    referredby: str | None = None
+    good_bad_flag: Literal["Good", "Bad"]
