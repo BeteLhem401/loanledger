@@ -2,9 +2,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException,Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.schemas import Customer, Loan
+from datetime import datetime
 BASE_DIR = Path(__file__).resolve().parent.parent
 ALLOWED_ORIGINS = ["http://localhost:5500", "http://127.0.0.1:5500"]
 
@@ -82,7 +83,26 @@ def replace_customer(customerid: str, customer: Customer):
     raise HTTPException(status_code=404, detail="Customer not found")
 
 @app.get("/customers/{customerid}/loans", response_model=list[Loan])
-def list_customer_loans(customerid: str):
+def list_customer_loans(
+    customerid: str,
+    min_amount: float | None = None,
+    max_amount: float | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    skip: int = Query(0,ge=0),
+    limit: int =Query(20,ge =1 ,le=100),
+):
     if not any(c.customerid == customerid for c in customers):
         raise HTTPException(status_code=404, detail="Customer not found")
-    return loans_by_customer.get(customerid, [])
+    result = loans_by_customer.get(customerid, [])
+    if min_amount is not None:
+        result = [loan for loan in result if loan.loanamount >= min_amount]
+    if max_amount is not None:
+        result = [loan for loan in result if loan.loanamount <= max_amount]
+    if date_from is not None:
+        result = [loan for loan in result if loan.approveddate >= date_from]
+    if date_to is not None:
+        result = [loan for loan in result if loan.approveddate <= date_to]
+    result =sorted(result,key= lambda loan : loan.approveddate)
+    return result[skip : skip + limit]
+
