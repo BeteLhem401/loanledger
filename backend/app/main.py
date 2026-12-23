@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI):
     for row in df.to_dict(orient="records"):
         customers.append(Customer(**row))
     print("loaded customers:", len(customers))
-    
+
     loans_df = pd.read_csv(BASE_DIR / "data" / "trainprevloans.csv")
     loans_df = loans_df.astype(object).where(loans_df.notna(), None)
     loan_count = 0
@@ -80,3 +80,9 @@ def replace_customer(customerid: str, customer: Customer):
             customers[i] = customer
             return customer
     raise HTTPException(status_code=404, detail="Customer not found")
+
+@app.get("/customers/{customerid}/loans", response_model=list[Loan])
+def list_customer_loans(customerid: str):
+    if not any(c.customerid == customerid for c in customers):
+        raise HTTPException(status_code=404, detail="Customer not found")
+    return loans_by_customer.get(customerid, [])
