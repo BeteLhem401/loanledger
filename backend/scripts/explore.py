@@ -1,15 +1,8 @@
-from pathlib import Path
 import pandas as pd
+from app.core.config import settings
 pd.set_option("display.max_columns", None)
 
-
-
-
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-data_dir = BASE_DIR/"data"
-files = sorted(data_dir.glob("*.csv"))
+files = sorted(settings.data_dir.glob("*.csv"))
 print("CSV files found:", [f.name for f in files])
 
 for f in files:
@@ -32,7 +25,7 @@ for f in files:
 
 
 
-perf = pd.read_csv(data_dir / "trainperf.csv")
+perf = pd.read_csv(settings.data_dir / "trainperf.csv")
 
 print("\n========== good_bad_flag values ==========")
 print(perf["good_bad_flag"].value_counts(dropna=False))
